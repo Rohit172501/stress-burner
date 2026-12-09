@@ -3,17 +3,16 @@ import { LANGUAGE_NAMES, type CounterSnapshot, type HourBucket, type MethodId } 
 /**
  * Everything the Stress Log can show, and where each line comes from.
  *
- * Three kinds of line, never mixed up (CLAUDE.md: "Filler lines must never be
+ * Two kinds of line, never mixed up (CLAUDE.md: "Filler lines must never be
  * presented as live user activity"):
  *  - `event`   a direct reading of real counter data
  *  - `status`  a statement about the machine itself ("standing by"); it says
  *              nothing about any person and is styled differently
- *  - `sample`  preview copy shown while sharing is off; labelled "sample"
  *
  * Tone: observational, anonymous, never quotes or paraphrases user text.
  */
 export type LogIcon = 'person' | 'globe' | 'flame' | 'pulse' | 'trend'
-export type LogKind = 'event' | 'status' | 'sample'
+export type LogKind = 'event' | 'status'
 
 export interface LogItem {
   id: string
@@ -23,12 +22,6 @@ export interface LogItem {
   /** Small line under the message: "sample", "just now", "last 3 hours"… */
   meta: string
 }
-
-export const SAMPLE_LOG: LogItem[] = [
-  { id: 's1', kind: 'sample', icon: 'person', message: 'Someone just launched a rant', meta: 'sample' },
-  { id: 's2', kind: 'sample', icon: 'globe', message: 'Spanish is leading this evening', meta: 'sample' },
-  { id: 's3', kind: 'sample', icon: 'flame', message: 'Burn is the method of choice tonight', meta: 'sample' },
-]
 
 /**
  * Below this many events in the last 24 hours the log is "warming up": real

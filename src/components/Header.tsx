@@ -3,13 +3,10 @@ import { AnimatePresence, motion } from 'motion/react'
 import { Close, Lock, LogoWheel, Menu, PhoneBolt } from './icons'
 import { MuteToggle } from './MuteToggle'
 import { linkClass } from './Footer'
-import { Toggle } from './Toggle'
 
 interface HeaderProps {
   muted: boolean
   onMutedChange: (next: boolean) => void
-  optIn: boolean
-  onOptInChange: (next: boolean) => void
 }
 
 /** Refers to the typed text only (see the privacy page), hence the spoken label. */
@@ -25,7 +22,7 @@ export function NoLogsBadge() {
   )
 }
 
-export function Header({ muted, onMutedChange, optIn, onOptInChange }: HeaderProps) {
+export function Header({ muted, onMutedChange }: HeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false)
   const menuButtonRef = useRef<HTMLButtonElement>(null)
   const menuRef = useRef<HTMLDivElement>(null)
@@ -110,13 +107,6 @@ export function Header({ muted, onMutedChange, optIn, onOptInChange }: HeaderPro
             className="absolute top-full right-0 z-20 mt-2 w-full max-w-xs space-y-3 rounded-xl border border-edge bg-panel p-4 shadow-2xl lg:hidden"
           >
             <MuteToggle ref={firstItemRef} variant="row" muted={muted} onChange={onMutedChange} />
-            <div className="h-px bg-edge" />
-            <Toggle
-              checked={optIn}
-              onChange={onOptInChange}
-              label="Share anonymous activity"
-              description="Shares only method + language. Never your text."
-            />
             <div className="h-px bg-edge" />
             <a href="#privacy" onClick={() => { setMenuOpen(false); menuButtonRef.current?.focus() }} className={`${linkClass} flex min-h-11 items-center text-sm`}>
               How privacy works

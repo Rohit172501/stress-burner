@@ -89,10 +89,11 @@ Use a lightweight client-side heuristic (no library):
 
 - Opt-in toggle starts **off**.
 - Preference can be stored in `localStorage`.
-- Only opted-in users send `{ method, language }` to the counter.
+- Everyone can view the live Stress Log (read-only GETs of aggregate counts; nothing about the visitor is sent).
+- Only opted-in users ("Count my destroys") send `{ method, language }` to the counter.
 - The feed may show a mix of real events and carefully written filler lines.
 - Filler lines must never be presented as live user activity.
-- Three kinds of line (`src/lib/stressLog.ts`): `event` (real counter data), `status` (statements about the machine, e.g. "Stress Log is standing by"; styled with dashed borders) and `sample` (preview while sharing is off).
+- Two kinds of line (`src/lib/stressLog.ts`): `event` (real counter data) and `status` (statements about the machine, e.g. "Stress Log is standing by"; styled with dashed borders). No sample or filler lines.
 - Cold start: below `WARM_THRESHOLD` events in 24h the log shows status lines instead of trends. Seed the real counter only deliberately, at deploy time, with `scripts/seed-counter.mjs`.
 
 ---

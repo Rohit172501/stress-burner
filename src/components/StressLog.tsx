@@ -1,7 +1,7 @@
 import { useEffect, useId, useState, type ComponentType, type SVGProps } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import type { LogIcon, LogItem } from '../lib/stressLog'
-import type { LogSource, LogStatus } from '../lib/useStressLog'
+import type { LogStatus } from '../lib/useStressLog'
 import { Flame, Globe, Person, Pulse, Refresh, Trend } from './icons'
 import { linkClass } from './Footer'
 import { Toggle } from './Toggle'
@@ -16,36 +16,60 @@ const LOG_ICONS: Record<LogIcon, ComponentType<SVGProps<SVGSVGElement>>> = {
 
 interface StressLogProps {
   items: LogItem[]
-  /** "sample" = preview copy; must never be presented as live. */
-  source: LogSource
   status: LogStatus
-  /** null while not showing live data. */
+  /** null while there is no counter data. */
   total: number | null
   warmingUp: boolean
+}
+
+interface CountMeProps {
   optIn: boolean
   onOptInChange: (next: boolean) => void
+  /** true briefly after a destroy that was NOT counted because sharing is off */
+  missed: boolean
+}
+
+/**
+ * The opt-in switch, shared by the desktop panel and the mobile card. Viewing
+ * the Stress Log needs nothing; this only decides whether YOUR destroys are
+ * added. After an uncounted destroy it says so once, quietly.
+ */
+export function CountMeToggle({ optIn, onOptInChange, missed }: CountMeProps) {
+  return (
+    <div>
+      <Toggle
+        checked={optIn}
+        onChange={onOptInChange}
+        label="Count my destroys"
+        description="Shares only method + language. Never your text."
+      />
+      <p role="status" className="min-h-0 text-xs text-boil">
+        {missed && !optIn ? 'That one wasn’t counted. Sharing is off.' : ''}
+      </p>
+      <a href="#privacy" className={`${linkClass} mt-1 inline-block text-xs`}>
+        What exactly is shared?
+      </a>
+    </div>
+  )
 }
 
 const PILL_LABEL: Record<LogStatus, string> = {
-  off: 'PREVIEW',
   connecting: 'CONNECTING',
   live: 'LIVE',
   offline: 'OFFLINE',
 }
 
 const PILL_SPOKEN: Record<LogStatus, string> = {
-  off: 'Preview: sample lines, sharing is off',
   connecting: 'Connecting to the counter',
   live: 'Live',
   offline: 'Offline: counter unreachable',
 }
 
 /** Green LIVE only when we are actually showing fresh counter data. */
-function StatusPill({ source, status }: { source: LogSource; status: LogStatus }) {
-  const live = source === 'live' && status === 'live'
-  const shown: LogStatus = source === 'sample' ? 'off' : status
+function StatusPill({ status }: { status: LogStatus }) {
+  const live = status === 'live'
   return (
-    // role="status" announces changes (PREVIEW → CONNECTING → LIVE) politely.
+    // role="status" announces changes (CONNECTING → LIVE → OFFLINE) politely.
     <span
       role="status"
       className={`flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-display text-sm font-semibold tracking-wider ${
@@ -62,8 +86,8 @@ function StatusPill({ source, status }: { source: LogSource; status: LogStatus }
               : 'border border-muted bg-transparent'
         }`}
       />
-      <span aria-hidden="true">{PILL_LABEL[shown]}</span>
-      <span className="sr-only">Stress Log status: {PILL_SPOKEN[shown]}</span>
+      <span aria-hidden="true">{PILL_LABEL[status]}</span>
+      <span className="sr-only">Stress Log status: {PILL_SPOKEN[status]}</span>
     </span>
   )
 }
@@ -98,15 +122,14 @@ function LogCard({ item }: { item: LogItem }) {
   )
 }
 
-function totalNote(source: LogSource, status: LogStatus, warmingUp: boolean): string {
-  if (source === 'sample') return 'Shown when sharing is on'
+function totalNote(status: LogStatus, warmingUp: boolean): string {
   if (status === 'offline') return 'Counter unreachable'
   if (status === 'connecting') return 'Connecting…'
   return warmingUp ? 'Warming up · approximate' : 'Approximate · all methods'
 }
 
 /** Desktop right-hand panel. */
-export function StressLogPanel({ items, source, status, total, warmingUp, optIn, onOptInChange }: StressLogProps) {
+export function StressLogPanel({ items, status, total, warmingUp, ...countMe }: StressLogProps & CountMeProps) {
   const headingId = useId()
   return (
     <aside
@@ -118,7 +141,7 @@ export function StressLogPanel({ items, source, status, total, warmingUp, optIn,
           <Pulse className="h-6 w-6 text-muted" />
           STRESS LOG
         </h2>
-        <StatusPill source={source} status={status} />
+        <StatusPill status={status} />
       </div>
 
       <ul aria-label="Log lines" className="mt-4 space-y-3">
@@ -146,21 +169,13 @@ export function StressLogPanel({ items, source, status, total, warmingUp, optIn,
               total.toLocaleString()
             )}
           </p>
-          <p className="mt-1 text-sm text-muted">{totalNote(source, status, warmingUp)}</p>
+          <p className="mt-1 text-sm text-muted">{totalNote(status, warmingUp)}</p>
         </div>
         <Trend className="mb-3 h-14 w-14 text-ink/60" />
       </div>
 
       <div className="mt-auto border-t border-edge pt-4">
-        <Toggle
-          checked={optIn}
-          onChange={onOptInChange}
-          label="Share anonymous activity"
-          description="Shares only method + language. Never your text."
-        />
-        <a href="#privacy" className={`${linkClass} mt-2 inline-block text-xs`}>
-          What exactly is shared?
-        </a>
+        <CountMeToggle {...countMe} />
       </div>
     </aside>
   )
@@ -173,7 +188,7 @@ const ROTATE_MS = 5000
  * while the strip is hovered or focused, and a tap shows the next line. Screen
  * readers get the full list instead of the rotating copy.
  */
-export function StressLogStrip({ items, source, status }: Pick<StressLogProps, 'items' | 'source' | 'status'>) {
+export function StressLogStrip({ items, status }: Pick<StressLogProps, 'items' | 'status'>) {
   const [index, setIndex] = useState(0)
   const [paused, setPaused] = useState(false)
   const many = items.length > 1
@@ -239,7 +254,7 @@ export function StressLogStrip({ items, source, status }: Pick<StressLogProps, '
       ) : (
         <div className="flex min-h-11 min-w-0 flex-1 items-center gap-3 px-2">{visual}</div>
       )}
-      <StatusPill source={source} status={status} />
+      <StatusPill status={status} />
     </aside>
   )
 }

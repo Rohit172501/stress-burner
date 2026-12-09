@@ -76,7 +76,7 @@ Bindings apply to **new** deployments: redeploy afterwards
 (**Deployments → … → Retry deployment**, or push a commit / rerun `wrangler pages deploy`).
 
 If the binding is missing, `/api/counter` answers `503 {"error":"counter not configured"}`.
-Nothing crashes: opted-in visitors see the Stress Log pill as **OFFLINE** with
+Nothing crashes: visitors see the Stress Log pill as **OFFLINE** with
 "The counter can't be reached right now", and destroying text works as usual.
 
 ## 4. Custom domain + `COUNTER_HOST`
@@ -143,8 +143,9 @@ curl -s -o /dev/null -w "%{http_code}\n" -X POST -H "content-type: application/j
 ```
 
 In a browser (DevTools → Network, filter `api`):
-1. Fresh visit, sharing **off**: destroy something → **no** `/api/counter` requests at all.
-2. Turn sharing **on**: one GET, then a GET every ~30 s while the tab is visible.
+1. Fresh visit, "Count my destroys" **off**: GETs only (on load, then every ~30 s while visible);
+   destroy something → **no POST**, and a one-line "That one wasn't counted" hint appears.
+2. Turn "Count my destroys" **on**.
 3. Destroy something → one POST whose payload is exactly `{"method":"…","language":"…"}`.
 4. Stress Log pill shows **LIVE**; before seeding it shows standing-by lines, after seeding normal lines.
 5. `/privacy` and `/#privacy` open the privacy page; Console shows no CSP errors.

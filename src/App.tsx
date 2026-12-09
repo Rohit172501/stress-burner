@@ -3,7 +3,7 @@ import { Footer } from './components/Footer'
 import { Header } from './components/Header'
 import { PrivacyDialog } from './components/PrivacyDialog'
 import { MethodPicker } from './components/MethodPicker'
-import { StressLogPanel, StressLogStrip } from './components/StressLog'
+import { CountMeToggle, StressLogPanel, StressLogStrip } from './components/StressLog'
 import { TensionMeter } from './components/TensionMeter'
 import { Terminal } from './components/Terminal'
 import { setAudioMuted, unlockAudio } from './audio/engine'
@@ -31,7 +31,14 @@ export default function App() {
     optInRef.current = optIn
   }, [optIn])
 
-  const log = useStressLog(optIn)
+  const log = useStressLog()
+  /** Briefly true after a destroy that wasn't counted (sharing off): a one-line hint, no nagging. */
+  const [missed, setMissed] = useState(false)
+  useEffect(() => {
+    if (!missed) return
+    const id = window.setTimeout(() => setMissed(false), 8000)
+    return () => window.clearTimeout(id)
+  }, [missed])
   const privacy = usePrivacyRoute()
 
   const tension = useMemo(() => computeTension(text), [text])
@@ -70,6 +77,8 @@ export default function App() {
         // the text itself never leaves this function.
         if (optInRef.current) {
           counter.record({ method, language: detectLanguage(text) }).then(log.refreshSoon, () => {})
+        } else {
+          setMissed(true)
         }
         setText('') // clear from memory + DOM only once the effect has finished
         setBusy(null)
@@ -80,7 +89,7 @@ export default function App() {
   return (
     <div className="mx-auto flex min-h-svh max-w-6xl flex-col gap-4 px-4 py-5 lg:px-8 lg:py-10">
       <div className="flex flex-col gap-4 lg:frame lg:gap-6 lg:rounded-2xl lg:bg-[#0f1215] lg:p-6">
-        <Header muted={muted} onMutedChange={setMuted} optIn={optIn} onOptInChange={setOptIn} />
+        <Header muted={muted} onMutedChange={setMuted} />
 
         <main className="grid gap-4 lg:grid-cols-[1fr_340px] lg:gap-5">
           <Terminal text={text} onTextChange={setText} locked={busy !== null} textareaRef={inputRef}>
@@ -88,18 +97,23 @@ export default function App() {
             <MethodPicker hasText={text.trim().length > 0} busy={busy} onPick={destroy} />
           </Terminal>
 
+          {/* Phones: the opt-in sits in plain sight, not in the menu. */}
+          <div className="rounded-xl border border-edge bg-panel p-4 lg:hidden">
+            <CountMeToggle optIn={optIn} onOptInChange={setOptIn} missed={missed} />
+          </div>
+
           <StressLogPanel
             items={log.items}
-            source={log.source}
             status={log.status}
             total={log.total}
             warmingUp={log.warmingUp}
             optIn={optIn}
             onOptInChange={setOptIn}
+            missed={missed}
           />
         </main>
 
-        <StressLogStrip items={log.items} source={log.source} status={log.status} />
+        <StressLogStrip items={log.items} status={log.status} />
         <Footer />
         <PrivacyDialog open={privacy.open} onClose={privacy.close} />
         <p role="status" className="sr-only">

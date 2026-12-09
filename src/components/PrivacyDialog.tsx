@@ -66,8 +66,8 @@ export function PrivacyDialog({ open, onClose }: PrivacyDialogProps) {
           aria-label="Privacy details"
           className="focus-ring scanlines flex-1 space-y-5 overflow-y-auto px-5 py-5 sm:px-7 sm:py-6">
           <p className="text-base leading-relaxed text-ink">
-            Short version: what you type never leaves your browser. The optional Stress Log shares two labels, and
-            only if you turn it on.
+            Short version: what you type never leaves your browser. Anyone can watch the Stress Log. Your own
+            destroys are added to it only if you turn that on, and then only as two labels.
           </p>
 
           <Section title="What stays in your browser">
@@ -86,8 +86,12 @@ export function PrivacyDialog({ open, onClose }: PrivacyDialogProps) {
 
           <Section title="What the Stress Log shares">
             <p>
-              Sharing is <strong className="font-medium text-ink">off by default</strong>. Nothing is sent unless you
-              turn on “Share anonymous activity”.
+              Everyone sees the Stress Log. To show it, the app reads the shared totals about every 30 seconds while
+              the tab is open. Reading sends nothing about you or your text.
+            </p>
+            <p>
+              Adding your own destroys is <strong className="font-medium text-ink">off by default</strong>. Nothing
+              about you is sent unless you turn on “Count my destroys”.
             </p>
             <p>When it’s on, each destruction sends exactly two things:</p>
             <ul className="list-disc space-y-1 pl-5 marker:text-muted">
@@ -105,14 +109,13 @@ export function PrivacyDialog({ open, onClose }: PrivacyDialogProps) {
               The counter keeps a running total, hourly counts for the last 24 hours, and the last few events
               (method and language, rounded to the minute) from the past hour. Older detail is dropped.
             </p>
-            <Small>While sharing is on, the app also asks the counter for the latest numbers about every 30 seconds.</Small>
           </Section>
 
           <Section title="What we can’t hide">
             <p>
               The site is hosted on Cloudflare. Like any web host, Cloudflare sees standard connection data, such as
-              your IP address, browser type and the time of each request. That happens when the page loads, and on
-              each counter request if sharing is on.
+              your IP address, browser type and the time of each request. That happens when the page loads and
+              each time the app reads or updates the Stress Log.
             </p>
             <p>
               Our code does not read, store or use any of it, but we can’t switch it off at the network level.
