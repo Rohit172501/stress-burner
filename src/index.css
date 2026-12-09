@@ -1,0 +1,118 @@
+@import "@fontsource/barlow/400.css";
+@import "@fontsource/barlow/500.css";
+@import "@fontsource/barlow-condensed/500.css";
+@import "@fontsource/barlow-condensed/600.css";
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Barlow Condensed", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Barlow", ui-sans-serif, system-ui, sans-serif;
+
+  --color-page: #0c0e11;
+  --color-panel: #15181c;
+  --color-card: #1c2025;
+  --color-edge: #2a2f36;
+  --color-ink: #e7e9ec;
+  --color-muted: #9aa1a9;
+  --color-signal: #3ddc84;
+  --color-simmer: #e3c540;
+  --color-boil: #f08a2c;
+  --color-critical: #ef4444;
+
+  --color-shred-top: #2c5aa0;
+  --color-shred-bot: #1d3d70;
+  --color-shred-edge: #4f82d0;
+  --color-burn-top: #9e2f3a;
+  --color-burn-bot: #6e1d26;
+  --color-burn-edge: #c9505c;
+  /* Slightly deeper than the mockup so white text keeps ≥4.5:1 over most of the button. */
+  --color-launch-top: #c8691a;
+  --color-launch-bot: #94470c;
+  --color-launch-edge: #f39a48;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+  body {
+    @apply bg-page font-body text-ink antialiased;
+    background-image: radial-gradient(
+      ellipse at 50% -10%,
+      #1a1f26 0%,
+      var(--color-page) 60%
+    );
+    background-attachment: fixed;
+    min-height: 100svh;
+  }
+  /* Fallback for anything without its own focus style. */
+  :focus-visible {
+    outline: 2px solid var(--color-signal);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: color-mix(in srgb, var(--color-signal) 35%, transparent);
+  }
+}
+
+/* Gunmetal app frame */
+@utility frame {
+  box-shadow:
+    0 0 0 1px #23282f,
+    0 30px 80px -20px rgb(0 0 0 / 0.8),
+    inset 0 1px 0 rgb(255 255 255 / 0.04);
+}
+
+/* Faint static CRT scanlines (no animation) */
+@utility scanlines {
+  position: relative;
+  isolation: isolate;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: repeating-linear-gradient(
+      to bottom,
+      rgb(255 255 255 / 0.018) 0 1px,
+      transparent 1px 3px
+    );
+    z-index: -1;
+  }
+}
+
+@utility glow-line {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--color-signal) 70%, transparent),
+    transparent
+  );
+  box-shadow: 0 0 8px var(--color-signal);
+}
+
+/* One focus style for every control: a signal-green outline with a soft halo.
+   Keyboard focus only (:focus-visible), so mouse/touch users don't see rings. */
+@utility focus-ring {
+  &:focus-visible {
+    outline: 2px solid var(--color-signal);
+    outline-offset: 3px;
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--color-signal) 14%, transparent);
+  }
+}
+
+@utility text-glow {
+  text-shadow: 0 0 10px currentColor;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

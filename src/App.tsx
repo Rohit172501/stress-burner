@@ -1,0 +1,111 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { Footer } from './components/Footer'
+import { Header } from './components/Header'
+import { PrivacyDialog } from './components/PrivacyDialog'
+import { MethodPicker } from './components/MethodPicker'
+import { StressLogPanel, StressLogStrip } from './components/StressLog'
+import { TensionMeter } from './components/TensionMeter'
+import { Terminal } from './components/Terminal'
+import { setAudioMuted, unlockAudio } from './audio/engine'
+import { runEffect } from './effects'
+import { counter } from './lib/counter'
+import { detectLanguage } from './lib/detectScript'
+import { METHODS, type Method } from './lib/methods'
+import { computeTension } from './lib/tension'
+import { usePersistentFlag } from './lib/usePersistentFlag'
+import { usePrivacyRoute } from './lib/usePrivacyRoute'
+import { useStressLog } from './lib/useStressLog'
+
+export default function App() {
+  // Typed text lives ONLY in React state — never storage, never network (CLAUDE.md Core Rules).
+  const [text, setText] = useState('')
+  const [busy, setBusy] = useState<Method | null>(null)
+  /** Screen-reader announcement for the destroy cycle (never contains the text). */
+  const [announcement, setAnnouncement] = useState('')
+  const [muted, setMuted] = usePersistentFlag('sb:muted', false)
+  const [optIn, setOptIn] = usePersistentFlag('sb:optin', false)
+  const inputRef = useRef<HTMLTextAreaElement>(null)
+  // Read at send time, so switching sharing off mid-animation is respected.
+  const optInRef = useRef(optIn)
+  useEffect(() => {
+    optInRef.current = optIn
+  }, [optIn])
+
+  const log = useStressLog(optIn)
+  const privacy = usePrivacyRoute()
+
+  const tension = useMemo(() => computeTension(text), [text])
+
+  useEffect(() => setAudioMuted(muted), [muted])
+
+  // AudioContext may only start after a user gesture: unlock on the first one.
+  useEffect(() => {
+    const unlock = () => {
+      unlockAudio()
+      window.removeEventListener('pointerdown', unlock)
+      window.removeEventListener('keydown', unlock)
+    }
+    window.addEventListener('pointerdown', unlock)
+    window.addEventListener('keydown', unlock)
+    return () => {
+      window.removeEventListener('pointerdown', unlock)
+      window.removeEventListener('keydown', unlock)
+    }
+  }, [])
+
+  const destroy = (method: Method) => {
+    const el = inputRef.current
+    if (busy || !el || !text.trim()) return
+    unlockAudio()
+    // runEffect snapshots the text synchronously, *before* the re-render that veils the textarea.
+    const effect = runEffect(method, el)
+    setBusy(method)
+    setAnnouncement(METHODS.find((m) => m.id === method)?.busyLabel ?? '')
+    effect
+      .catch(() => {
+        /* effect failed (e.g. no canvas) — still destroy the text */
+      })
+      .finally(() => {
+        // Opted in: send ONLY { method, language }. The label is computed locally;
+        // the text itself never leaves this function.
+        if (optInRef.current) {
+          counter.record({ method, language: detectLanguage(text) }).then(log.refreshSoon, () => {})
+        }
+        setText('') // clear from memory + DOM only once the effect has finished
+        setBusy(null)
+        setAnnouncement('Done. The text is gone.')
+      })
+  }
+
+  return (
+    <div className="mx-auto flex min-h-svh max-w-6xl flex-col gap-4 px-4 py-5 lg:px-8 lg:py-10">
+      <div className="flex flex-col gap-4 lg:frame lg:gap-6 lg:rounded-2xl lg:bg-[#0f1215] lg:p-6">
+        <Header muted={muted} onMutedChange={setMuted} optIn={optIn} onOptInChange={setOptIn} />
+
+        <main className="grid gap-4 lg:grid-cols-[1fr_340px] lg:gap-5">
+          <Terminal text={text} onTextChange={setText} locked={busy !== null} textareaRef={inputRef}>
+            <TensionMeter tension={tension} />
+            <MethodPicker hasText={text.trim().length > 0} busy={busy} onPick={destroy} />
+          </Terminal>
+
+          <StressLogPanel
+            items={log.items}
+            source={log.source}
+            status={log.status}
+            total={log.total}
+            warmingUp={log.warmingUp}
+            optIn={optIn}
+            onOptInChange={setOptIn}
+          />
+        </main>
+
+        <StressLogStrip items={log.items} source={log.source} status={log.status} />
+        <Footer />
+        <PrivacyDialog open={privacy.open} onClose={privacy.close} />
+        <p role="status" className="sr-only">
+          {announcement}
+        </p>
+      </div>
+    </div>
+  )
+}
