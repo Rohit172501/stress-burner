@@ -43,21 +43,45 @@ const SIMPLE: Partial<Record<Script, LanguageCode>> = {
 
 type LatinLang = 'en' | 'es' | 'pt' | 'fr' | 'de'
 
-// Very common words that (mostly) don't collide across these five languages.
+// Very common words per language. A word may appear in several lists (e.g.
+// "que", "de"); it then counts 1/n toward each of the n languages, so shared
+// words help without deciding on their own. Lists are deliberately everyday
+// and rant-shaped: short texts without accents still need enough signal.
 const WORD_LISTS: Record<LatinLang, string> = {
-  en: "the and is it to of i you my this that with why just not was have don't i'm can't it's",
-  es: 'el los las y pero muy estoy esto eso del una cuando porque hay tengo yo',
-  pt: 'não o os um uma eu você muito estou isso com também tenho são ao',
-  fr: "le les et est je pas une mais très suis ça ce avec pour qui dans du elle tout j'ai c'est",
-  de: 'der die das und ist ich nicht ein eine mit auf sie wir aber sehr mein mich mir auch',
+  en: "the and is it to of i you my me this that with why just not was have don't i'm can't it's " +
+    'so a an are be been am do does did at on in for from all they them he she we our your ' +
+    'what when how who again always never today work boss tired hate want need can will would ' +
+    'everything nothing everyone nobody really very too much about because but if or no',
+  es: 'el los las y pero muy estoy esto eso del una cuando porque hay tengo yo ' +
+    'que de la en es por con para se me mi mis lo le les su al como mas más ya todo toda todos ' +
+    'nada nadie hoy fue dia día este esta estos estas mal bien siempre nunca otra vez otro ' +
+    'puedo quiero odio harto harta cansado cansada trabajo jefe tan sale no un son pues ' +
+    'estar ser tiene hace hacer sin sobre también tambien así asi aquí aqui ahora qué mucho ' +
+    'demasiado ni nos te tu tú él ella ellos solo sólo hasta donde dónde',
+  pt: 'não o os um uma eu você muito estou isso com também tenho são ao ' +
+    'que de da do das dos na no em é para por se me meu minha mais mas já tudo nada ninguém ' +
+    'hoje foi dia este esta isto mal bem sempre nunca outra vez quero odeio cansado cansada ' +
+    'trabalho chefe tão ele ela eles agora aqui ainda só sem sobre fazer ter está estão',
+  fr: "le les et est je pas une mais très suis ça ce avec pour qui dans du elle tout j'ai c'est " +
+    "que de la un des en au aux sur ne me mon ma mes plus rien personne aujourd'hui jour " +
+    "toujours jamais encore fois veux déteste marre fatigué fatiguée travail patron si trop " +
+    "il ils nous vous on fait faire être avoir sans comme",
+  de: 'der die das und ist ich nicht ein eine mit auf sie wir aber sehr mein mich mir auch ' +
+    'zu den dem des im in es du er was wie warum wann immer nie heute wieder schon noch ' +
+    'nur so alles nichts niemand arbeit chef müde hasse will kann habe hat sind war bin ' +
+    'oder wenn dass weil zu viel',
 }
 
-let words: Map<string, LatinLang> | null = null
-function wordTable(): Map<string, LatinLang> {
+let words: Map<string, LatinLang[]> | null = null
+function wordTable(): Map<string, LatinLang[]> {
   if (!words) {
     words = new Map()
     for (const lang of Object.keys(WORD_LISTS) as LatinLang[])
-      for (const w of WORD_LISTS[lang].split(' ')) words.set(w, lang)
+      for (const w of WORD_LISTS[lang].split(' ').filter(Boolean)) {
+        const langs = words.get(w) ?? []
+        if (!langs.includes(lang)) langs.push(lang)
+        words.set(w, langs)
+      }
   }
   return words
 }
@@ -84,8 +108,8 @@ function latinLanguage(text: string): LanguageCode {
   }
   const table = wordTable()
   for (const token of s.match(/[\p{L}']+/gu) ?? []) {
-    const lang = table.get(token)
-    if (lang) score[lang] += 1
+    const langs = table.get(token)
+    if (langs) for (const lang of langs) score[lang] += 1 / langs.length
   }
 
   const ranked = (Object.entries(score) as [LatinLang, number][]).sort((a, b) => b[1] - a[1])

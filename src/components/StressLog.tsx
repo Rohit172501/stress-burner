@@ -2,7 +2,7 @@ import { useEffect, useId, useState, type ComponentType, type SVGProps } from 'r
 import { AnimatePresence, motion } from 'motion/react'
 import type { LogIcon, LogItem } from '../lib/stressLog'
 import type { LogStatus } from '../lib/useStressLog'
-import { Flame, Globe, Person, Pulse, Refresh, Trend } from './icons'
+import { Flame, Globe, Lock, Person, Pulse, Refresh, Trend } from './icons'
 import { linkClass } from './Footer'
 import { Toggle } from './Toggle'
 
@@ -41,17 +41,43 @@ export function CountMeToggle({ optIn, onOptInChange, missed }: CountMeProps) {
         checked={optIn}
         onChange={onOptInChange}
         label="Count my destroys"
-        description="Shares only method + language. Never your text."
+        description="Adds them to the Stress Log. Off by default."
       />
       <p role="status" className="min-h-0 text-xs text-boil">
         {missed && !optIn ? 'That one wasn’t counted. Sharing is off.' : ''}
       </p>
-      <a href="#privacy" className={`${linkClass} mt-1 inline-block text-xs`}>
-        What exactly is shared?
+
+      {/* The whole deal, in plain sight, so nobody has to open the privacy page to trust it. */}
+      <div
+        className={`mt-3 rounded-lg border px-3 py-2.5 transition-colors ${
+          optIn ? 'border-signal/50 bg-signal/[0.08]' : 'border-signal/25 bg-signal/[0.04]'
+        }`}
+      >
+        <p className="flex items-center gap-1.5 text-sm font-medium text-ink">
+          <Lock className="h-4 w-4 shrink-0 text-signal" />
+          Shares only method + language. Never your text.
+        </p>
+        <p className="mt-2 flex flex-wrap items-center gap-1.5 text-xs text-muted">
+          <span>{optIn ? 'Sent per destroy:' : 'If on, sent per destroy:'}</span>
+          <Chip>BURN</Chip>
+          <span aria-hidden="true">+</span>
+          <Chip>SPANISH</Chip>
+          <span className="sr-only">(example)</span>
+        </p>
+        <p className="mt-1.5 text-xs text-muted">No name, no account, no ID. Nothing else.</p>
+      </div>
+      <a href="#privacy" className={`${linkClass} mt-3 inline-block text-xs`}>
+        Full privacy details
       </a>
     </div>
   )
 }
+
+const Chip = ({ children }: { children: string }) => (
+  <span className="rounded border border-signal/40 bg-[#101317] px-1.5 py-0.5 font-display text-xs font-semibold tracking-wider text-signal">
+    {children}
+  </span>
+)
 
 const PILL_LABEL: Record<LogStatus, string> = {
   connecting: 'CONNECTING',

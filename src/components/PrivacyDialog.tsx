@@ -65,10 +65,17 @@ export function PrivacyDialog({ open, onClose }: PrivacyDialogProps) {
           role="region"
           aria-label="Privacy details"
           className="focus-ring scanlines flex-1 space-y-5 overflow-y-auto px-5 py-5 sm:px-7 sm:py-6">
-          <p className="text-base leading-relaxed text-ink">
-            Short version: what you type never leaves your browser. Anyone can watch the Stress Log. Your own
-            destroys are added to it only if you turn that on, and then only as two labels.
-          </p>
+          <div className="rounded-lg border border-signal/40 bg-signal/[0.07] px-4 py-3.5">
+            <p className="font-display text-sm font-semibold tracking-wider text-signal uppercase">Short version</p>
+            <ul className="mt-2 space-y-1.5 text-base leading-snug text-ink">
+              <li>What you type never leaves your browser.</li>
+              <li>
+                “Count my destroys” shares <strong className="font-semibold">only the method + language</strong>.
+                Never your text.
+              </li>
+              <li>It’s off by default. Anyone can watch the Stress Log without it.</li>
+            </ul>
+          </div>
 
           <Section title="What stays in your browser">
             <p>Everything you type stays on this device, in this tab.</p>

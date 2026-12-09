@@ -88,8 +88,13 @@ function Bar({ tension }: { tension: Tension }) {
   )
 }
 
-export function TensionMeter({ tension }: { tension: Tension }) {
+/**
+ * `tension` drives the visuals (includes the short typing boost);
+ * `steady` (text only) drives what assistive tech hears, so it doesn't chatter.
+ */
+export function TensionMeter({ tension, steady }: { tension: Tension; steady: Tension }) {
   const label = LEVEL_LABEL[tension.level]
+  const steadyLabel = LEVEL_LABEL[steady.level]
   return (
     <div className="rounded-xl border border-edge bg-panel p-4 lg:border-0 lg:bg-transparent lg:p-0">
       <p aria-hidden="true" className="font-display text-base font-semibold tracking-wide text-ink/90 lg:text-lg">
@@ -102,8 +107,8 @@ export function TensionMeter({ tension }: { tension: Tension }) {
         aria-label="Tension meter"
         aria-valuemin={0}
         aria-valuemax={100}
-        aria-valuenow={tension.score}
-        aria-valuetext={`${tension.score} out of 100, ${label.toLowerCase()}`}
+        aria-valuenow={steady.score}
+        aria-valuetext={`${steady.score} out of 100, ${steadyLabel.toLowerCase()}`}
       >
         <div className="mt-3 lg:hidden">
           <Bar tension={tension} />
@@ -113,13 +118,14 @@ export function TensionMeter({ tension }: { tension: Tension }) {
         </div>
       </div>
 
+      <p className="sr-only" aria-live="polite">
+        Tension level: {steadyLabel}
+      </p>
       <p
-        aria-live="polite"
+        aria-hidden="true"
         className={`mt-1 flex items-center justify-center gap-2 font-display text-base font-semibold tracking-wider lg:-mt-1 lg:text-xl ${LEVEL_TEXT[tension.level]}`}
       >
         <span aria-hidden="true" className="h-2.5 w-2.5 rounded-full bg-current shadow-[0_0_8px_currentColor] lg:hidden" />
-        {/* Announced only when the level changes, not on every keystroke. */}
-        <span className="sr-only">Tension level: </span>
         <span className="text-glow">{label}</span>
       </p>
       <div className="glow-line mx-auto mt-2 hidden w-24 lg:block" />

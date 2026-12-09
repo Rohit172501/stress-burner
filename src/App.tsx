@@ -11,9 +11,10 @@ import { runEffect } from './effects'
 import { counter } from './lib/counter'
 import { detectLanguage } from './lib/detectScript'
 import { METHODS, type Method } from './lib/methods'
-import { computeTension } from './lib/tension'
+import { computeTension, levelOf } from './lib/tension'
 import { usePersistentFlag } from './lib/usePersistentFlag'
 import { usePrivacyRoute } from './lib/usePrivacyRoute'
+import { useTypingHeat } from './lib/useTypingHeat'
 import { useStressLog } from './lib/useStressLog'
 
 export default function App() {
@@ -42,6 +43,17 @@ export default function App() {
   const privacy = usePrivacyRoute()
 
   const tension = useMemo(() => computeTension(text), [text])
+  // The needle also twitches with fast typing; the announced level uses the text alone.
+  const typing = useTypingHeat()
+  const typingBoost = typing.boost
+  const onTextChange = (next: string) => {
+    typing.note(next.length - text.length)
+    setText(next)
+  }
+  const shown = useMemo(() => {
+    const score = Math.min(100, tension.score + typingBoost)
+    return { score, level: levelOf(score) }
+  }, [tension, typingBoost])
 
   useEffect(() => setAudioMuted(muted), [muted])
 
@@ -81,6 +93,7 @@ export default function App() {
           setMissed(true)
         }
         setText('') // clear from memory + DOM only once the effect has finished
+        typing.reset()
         setBusy(null)
         setAnnouncement('Done. The text is gone.')
       })
@@ -92,8 +105,8 @@ export default function App() {
         <Header muted={muted} onMutedChange={setMuted} />
 
         <main className="grid gap-4 lg:grid-cols-[1fr_340px] lg:gap-5">
-          <Terminal text={text} onTextChange={setText} locked={busy !== null} textareaRef={inputRef}>
-            <TensionMeter tension={tension} />
+          <Terminal text={text} onTextChange={onTextChange} locked={busy !== null} textareaRef={inputRef}>
+            <TensionMeter tension={shown} steady={tension} />
             <MethodPicker hasText={text.trim().length > 0} busy={busy} onPick={destroy} />
           </Terminal>
 
