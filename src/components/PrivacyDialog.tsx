@@ -128,6 +128,10 @@ export function PrivacyDialog({ open, onClose }: PrivacyDialogProps) {
               Our code does not read, store or use any of it, but we can’t switch it off at the network level.
               Cloudflare’s own privacy policy covers that layer.
             </p>
+            <p>
+              We count visits with Cloudflare Web Analytics: pages viewed, country, browser and the site that
+              linked here. It uses no cookies, doesn’t follow you to other sites and never sees what you type.
+            </p>
             <Small>“No logs • Zero trace” in the app is about your text, not this connection data.</Small>
           </Section>
 
