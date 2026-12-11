@@ -102,8 +102,8 @@ export default function App() {
   }
 
   return (
-    <div className="mx-auto flex min-h-svh max-w-6xl flex-col gap-4 px-4 py-5 lg:px-8 lg:py-10">
-      <div className="flex flex-col gap-4 lg:frame lg:gap-6 lg:rounded-2xl lg:bg-[#0f1215] lg:p-6">
+    <div className="mx-auto flex min-h-svh max-w-6xl flex-col gap-4 px-4 py-5 lg:px-8 lg:py-5">
+      <div className="flex flex-col gap-4 lg:frame lg:gap-5 lg:rounded-2xl lg:bg-[#0f1215] lg:p-5">
         <Header muted={muted} onMutedChange={setMuted} />
 
         <main className="grid gap-4 lg:grid-cols-[1fr_340px] lg:gap-5">

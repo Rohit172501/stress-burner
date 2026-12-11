@@ -25,7 +25,7 @@ const TICKS = Array.from({ length: 21 }, (_, i) => {
 function Gauge({ score }: { score: number }) {
   const angle = 90 - START + (score / 100) * SWEEP
   return (
-    <svg viewBox="0 0 200 122" className="mx-auto h-auto w-full max-w-[260px]" aria-hidden="true">
+    <svg viewBox="0 0 200 122" className="mx-auto h-auto w-full max-w-[260px] lg:max-w-[min(260px,22vh)]" aria-hidden="true">
       <defs>
         <radialGradient id="gauge-face" cx="50%" cy="100%" r="80%">
           <stop offset="0%" stopColor="#1f242a" />

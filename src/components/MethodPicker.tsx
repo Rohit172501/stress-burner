@@ -47,7 +47,7 @@ export function MethodPicker({ hasText, busy, onPick }: MethodPickerProps) {
             whileHover={disabled ? undefined : { y: -2 }}
             whileTap={disabled ? undefined : { scale: 0.97 }}
             transition={{ type: 'spring', stiffness: 500, damping: 30 }}
-            className={`focus-ring flex min-h-16 items-center gap-4 rounded-xl border bg-gradient-to-b px-5 py-3.5 text-left text-white transition-[opacity,filter,box-shadow] lg:flex-col lg:gap-1 lg:px-3 lg:py-5 lg:text-center ${m.surface} ${
+            className={`focus-ring flex min-h-16 items-center gap-4 rounded-xl border bg-gradient-to-b px-5 py-3.5 text-left text-white transition-[opacity,filter,box-shadow] lg:flex-col lg:gap-0.5 lg:px-3 lg:py-3 lg:text-center ${m.surface} ${
               dimmed
                 ? 'cursor-not-allowed opacity-45 shadow-none saturate-[.4]'
                 : isBusy
@@ -55,7 +55,7 @@ export function MethodPicker({ hasText, busy, onPick }: MethodPickerProps) {
                   : 'hover:brightness-115 active:brightness-95'
             }`}
           >
-            <Icon className={`h-9 w-9 shrink-0 lg:h-11 lg:w-11 ${isBusy ? 'animate-pulse' : ''}`} />
+            <Icon className={`h-9 w-9 shrink-0 lg:h-9 lg:w-9 ${isBusy ? 'animate-pulse' : ''}`} />
             <span className="min-w-0">
               <span className="block font-display text-2xl leading-tight font-semibold tracking-wide">
                 {isBusy ? m.busyLabel : m.label}
