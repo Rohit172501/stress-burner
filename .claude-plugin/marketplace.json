@@ -1,0 +1,14 @@
+{
+  "name": "stress-burner",
+  "owner": {
+    "name": "Stress Burner"
+  },
+  "plugins": [
+    {
+      "name": "stress-burner",
+      "source": "./claude-plugin",
+      "description": "A small side panel to type a rant and shred, burn or launch it. It never reaches Claude and nothing is kept."
+    }
+  ],
+  "description": "Stress Burner for Claude Code: type it, destroy it, leave no traces."
+}

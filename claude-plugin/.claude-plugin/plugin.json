@@ -1,0 +1,37 @@
+{
+  "name": "stress-burner",
+  "version": "0.1.0",
+  "description": "A side panel to type a rant and shred, burn or launch it. It never reaches Claude and nothing is kept.",
+  "types": "./types/index.d.ts",
+  "userConfig": {
+    "openOnStart": {
+      "type": "boolean",
+      "title": "Open panel on start",
+      "description": "Open the Stress Burner panel when a session starts. /burner opens it any time.",
+      "default": true
+    },
+    "nudge": {
+      "type": "boolean",
+      "title": "Heat nudge",
+      "description": "When a message to Claude reads very heated, show a small note that /burn exists. Checked on this machine only; the message is never stored or sent anywhere.",
+      "default": false
+    },
+    "stillFrames": {
+      "type": "boolean",
+      "title": "Reduce motion",
+      "description": "Skip the animation and show a single still frame instead.",
+      "default": false
+    }
+  },
+  "homepage": "https://stress-burner.pages.dev",
+  "repository": "https://github.com/Rohit172501/stress-burner",
+  "license": "MIT",
+  "keywords": [
+    "stress",
+    "fun",
+    "panel"
+  ],
+  "author": {
+    "name": "Stress Burner"
+  }
+}
