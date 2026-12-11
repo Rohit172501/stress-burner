@@ -11,7 +11,7 @@ This is a community plugin. It is not made by or affiliated with Anthropic. It's
 At the prompt of a Claude Code terminal session:
 
 ```
-/plugin install stress-burner --marketplace Rohit172501/stress-burner
+/plugin install stress-burner --marketplace Thecrew1111/stress-burner
 ```
 
 Answer `y` to add the marketplace, then pick a scope.
@@ -19,7 +19,7 @@ Answer `y` to add the marketplace, then pick a scope.
 Or from a shell:
 
 ```
-claude plugin install stress-burner --marketplace Rohit172501/stress-burner
+claude plugin install stress-burner --marketplace Thecrew1111/stress-burner
 ```
 
 ## Use

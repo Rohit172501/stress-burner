@@ -13,5 +13,5 @@ Project rules live in [CLAUDE.md](CLAUDE.md). Deployment to Cloudflare Pages: [D
 A small side-panel version lives in [claude-plugin/](claude-plugin/). To install it, run this at the Claude Code prompt:
 
 ```
-/plugin install stress-burner --marketplace Rohit172501/stress-burner
+/plugin install stress-burner --marketplace Thecrew1111/stress-burner
 ```
