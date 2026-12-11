@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FocusEvent } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { Close, Lock, LogoWheel, Menu, PhoneBolt } from './icons'
+import { Close, Lock, LogoWheel, Menu, PhoneBolt, TerminalIcon } from './icons'
 import { MuteToggle } from './MuteToggle'
 import { linkClass } from './Footer'
 
@@ -74,6 +74,13 @@ export function Header({ muted, onMutedChange }: HeaderProps) {
         <p className="rounded-lg border border-edge bg-card/60 px-4 py-2.5 font-display text-sm tracking-wide text-ink/85">
           DISCLAIMER: Stress-relief toy, not therapy.
         </p>
+        <a
+          href="#claude-code"
+          title="Get Stress Burner as a side panel in Claude Code"
+          className="focus-ring inline-flex items-center gap-2 rounded-lg border border-edge bg-card/60 px-3 py-2.5 whitespace-nowrap font-display text-sm tracking-wide text-ink/85 transition-colors hover:border-signal/50 hover:text-ink">
+          <TerminalIcon className="h-4 w-4 text-signal" />
+          FOR CLAUDE CODE
+        </a>
         <MuteToggle muted={muted} onChange={onMutedChange} />
       </div>
 
@@ -110,6 +117,9 @@ export function Header({ muted, onMutedChange }: HeaderProps) {
             <div className="h-px bg-edge" />
             <a href="#privacy" onClick={() => { setMenuOpen(false); menuButtonRef.current?.focus() }} className={`${linkClass} flex min-h-11 items-center text-sm`}>
               How privacy works
+            </a>
+            <a href="#claude-code" onClick={() => setMenuOpen(false)} className={`${linkClass} flex min-h-11 items-center text-sm`}>
+              Get it for Claude Code
             </a>
           </motion.div>
         )}

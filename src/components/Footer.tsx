@@ -10,6 +10,10 @@ export function Footer() {
       <a href="#privacy" className={linkClass}>
         Privacy
       </a>
+      <span aria-hidden="true">·</span>
+      <a href="#claude-code" className={linkClass}>
+        For Claude Code
+      </a>
     </footer>
   )
 }

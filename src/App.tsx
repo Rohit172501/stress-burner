@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Footer } from './components/Footer'
 import { Header } from './components/Header'
 import { PrivacyDialog } from './components/PrivacyDialog'
+import { ClaudeCodeDialog } from './components/ClaudeCodeDialog'
 import { MethodPicker } from './components/MethodPicker'
 import { CountMeToggle, StressLogPanel, StressLogStrip } from './components/StressLog'
 import { TensionMeter } from './components/TensionMeter'
@@ -13,7 +14,7 @@ import { detectLanguage } from './lib/detectScript'
 import { METHODS, type Method } from './lib/methods'
 import { computeTension, levelOf } from './lib/tension'
 import { usePersistentFlag } from './lib/usePersistentFlag'
-import { usePrivacyRoute } from './lib/usePrivacyRoute'
+import { useHashDialog, usePrivacyRoute } from './lib/usePrivacyRoute'
 import { useTypingHeat } from './lib/useTypingHeat'
 import { useStressLog } from './lib/useStressLog'
 
@@ -41,6 +42,7 @@ export default function App() {
     return () => window.clearTimeout(id)
   }, [missed])
   const privacy = usePrivacyRoute()
+  const claudeCode = useHashDialog('claude-code', 'For Claude Code')
 
   const tension = useMemo(() => computeTension(text), [text])
   // The needle also twitches with fast typing; the announced level uses the text alone.
@@ -129,6 +131,7 @@ export default function App() {
         <StressLogStrip items={log.items} status={log.status} />
         <Footer />
         <PrivacyDialog open={privacy.open} onClose={privacy.close} />
+        <ClaudeCodeDialog open={claudeCode.open} onClose={claudeCode.close} />
         <p role="status" className="sr-only">
           {announcement}
         </p>
