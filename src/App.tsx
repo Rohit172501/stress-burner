@@ -3,6 +3,7 @@ import { Footer } from './components/Footer'
 import { Header } from './components/Header'
 import { PrivacyDialog } from './components/PrivacyDialog'
 import { ClaudeCodeDialog } from './components/ClaudeCodeDialog'
+import { AskToCount, type PendingCount } from './components/AskToCount'
 import { MethodPicker } from './components/MethodPicker'
 import { CountMeToggle, StressLogPanel, StressLogStrip } from './components/StressLog'
 import { TensionMeter } from './components/TensionMeter'
@@ -26,12 +27,20 @@ export default function App() {
   const [announcement, setAnnouncement] = useState('')
   const [muted, setMuted] = usePersistentFlag('sb:muted', false)
   const [optIn, setOptIn] = usePersistentFlag('sb:optin', false)
+  /** true once the visitor has answered the one-time "Add this to the Stress Log?" card. */
+  const [asked, setAsked] = usePersistentFlag('sb:asked', false)
+  /** Method + language of the last uncounted destroy, while the card asks. Never text. */
+  const [pending, setPending] = useState<PendingCount | null>(null)
   const inputRef = useRef<HTMLTextAreaElement>(null)
   // Read at send time, so switching sharing off mid-animation is respected.
   const optInRef = useRef(optIn)
   useEffect(() => {
     optInRef.current = optIn
   }, [optIn])
+  const askedRef = useRef(asked)
+  useEffect(() => {
+    askedRef.current = asked
+  }, [asked])
 
   const log = useStressLog()
   /** Briefly true after a destroy that wasn't counted (sharing off): a one-line hint, no nagging. */
@@ -74,6 +83,18 @@ export default function App() {
     }
   }, [])
 
+  const countPending = () => {
+    if (!pending) return
+    setOptIn(true)
+    setAsked(true)
+    counter.record(pending).then(log.refreshSoon, () => {})
+    setPending(null)
+  }
+  const declinePending = () => {
+    setAsked(true)
+    setPending(null)
+  }
+
   const destroy = (method: Method) => {
     const el = inputRef.current
     if (busy || !el || !text.trim()) return
@@ -89,8 +110,11 @@ export default function App() {
       .finally(() => {
         // Opted in: send ONLY { method, language }. The label is computed locally;
         // the text itself never leaves this function.
+        const event = { method, language: detectLanguage(text) }
         if (optInRef.current) {
-          counter.record({ method, language: detectLanguage(text) }).then(log.refreshSoon, () => {})
+          counter.record(event).then(log.refreshSoon, () => {})
+        } else if (!askedRef.current) {
+          setPending(event) // ask once; nothing is sent unless they tap "Count it"
         } else {
           setMissed(true)
         }
@@ -110,6 +134,7 @@ export default function App() {
           <Terminal text={text} onTextChange={onTextChange} locked={busy !== null} textareaRef={inputRef}>
             <TensionMeter tension={shown} steady={tension} />
             <MethodPicker hasText={text.trim().length > 0} busy={busy} onPick={destroy} />
+            <AskToCount pending={optIn ? null : pending} onCount={countPending} onDecline={declinePending} />
           </Terminal>
 
           {/* Phones: the opt-in sits in plain sight, not in the menu. */}

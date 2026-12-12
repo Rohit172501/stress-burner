@@ -138,8 +138,9 @@ export function PrivacyDialog({ open, onClose }: PrivacyDialogProps) {
           <Section title="Settings on this device">
             <p>
               Your mute and sharing choices are saved in this browser’s local storage (<code className="font-mono text-sm text-ink">sb:muted</code>,{' '}
-              <code className="font-mono text-sm text-ink">sb:optin</code>). Nothing else is stored. Clearing site
-              data removes them.
+              <code className="font-mono text-sm text-ink">sb:optin</code>), plus whether you’ve answered the one-time
+              “Add this to the Stress Log?” question (<code className="font-mono text-sm text-ink">sb:asked</code>).
+              Nothing else is stored. Clearing site data removes them.
             </p>
           </Section>
 
