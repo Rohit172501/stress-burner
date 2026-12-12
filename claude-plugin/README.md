@@ -4,6 +4,8 @@ Type it. Destroy it. Leave no traces.
 
 A small side panel for Claude Code. Type whatever is bugging you, then shred it, burn it or launch it. Watch it go, and get back to work.
 
+<p align="center"><img src="../docs/media/plugin-panel.gif" alt="The Stress Burner panel burning a rant" width="440"></p>
+
 This is a community plugin. It is not made by or affiliated with Anthropic. It's a stress-relief toy, not therapy.
 
 ## Install

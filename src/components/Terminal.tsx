@@ -56,7 +56,7 @@ export function Terminal({ text, onTextChange, locked, textareaRef, children }: 
           autoComplete="off"
           autoCorrect="off"
           spellCheck={false}
-          className={`block w-full resize-none bg-transparent px-4 pt-4 pb-9 text-lg leading-relaxed placeholder:text-muted focus:outline-none lg:h-[clamp(6.5rem,17vh,13rem)] lg:px-5 lg:text-2xl ${
+          className={`block w-full resize-none bg-transparent px-4 pt-4 pb-9 text-lg leading-relaxed placeholder:text-muted focus:outline-none lg:h-[clamp(8.75rem,20vh,13rem)] lg:px-5 lg:text-2xl ${
             locked ? 'text-transparent caret-transparent select-none' : 'text-ink'
           }`}
         />
